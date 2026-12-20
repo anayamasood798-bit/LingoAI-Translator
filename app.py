@@ -2,11 +2,10 @@
 import streamlit as st
 import os
 import json
-import random
 import streamlit.components.v1 as components
 from groq import Groq
 
-# ---------------- PAGE SETTINGS ----------------
+# ================= PAGE SETTINGS =================
 
 st.set_page_config(
     page_title="LingoAI",
@@ -14,13 +13,10 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- API CONNECTION ----------------
+# ================= API CONNECTION =================
 
 try:
-    API_KEY = st.secrets.get(
-        "GROQ_API_KEY",
-        os.getenv("GROQ_API_KEY", "")
-    )
+    API_KEY = st.secrets.get("GROQ_API_KEY", os.getenv("GROQ_API_KEY", ""))
 except Exception:
     API_KEY = os.getenv("GROQ_API_KEY", "")
 
@@ -29,7 +25,7 @@ client = Groq(api_key=API_KEY) if API_KEY else None
 MODEL = "openai/gpt-oss-120b"
 WHISPER_MODEL = "whisper-large-v3-turbo"
 
-# ---------------- DESIGN ----------------
+# ================= DESIGN =================
 
 st.markdown("""
 <style>
@@ -59,7 +55,7 @@ p, label {
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- HELPER FUNCTIONS ----------------
+# ================= HELPER FUNCTIONS =================
 
 def ask_ai(prompt, system="You are a friendly English teacher. Use simple English."):
     if not client:
@@ -75,12 +71,14 @@ def ask_ai(prompt, system="You are a friendly English teacher. Use simple Englis
             temperature=0.5
         )
         return response.choices[0].message.content
+
     except Exception as e:
         return f"AI Error: {e}"
 
 
 def speak_text(text):
     safe_text = json.dumps(str(text))
+
     html = f"""
     <button onclick='speakText()'
     style="background:#8056e8;color:white;border:0;
@@ -88,6 +86,7 @@ def speak_text(text):
     font-size:16px;font-weight:bold;">
     🔊 Listen to English
     </button>
+
     <script>
     function speakText() {{
         const text = {safe_text};
@@ -99,10 +98,11 @@ def speak_text(text):
     }}
     </script>
     """
+
     components.html(html, height=65)
 
 
-# ---------------- HEADER ----------------
+# ================= HEADER =================
 
 st.title("🌐 LingoAI")
 st.subheader("Your Personal AI English Learning Companion")
@@ -110,7 +110,7 @@ st.write("Learn English • Speak confidently • Practice every day")
 
 st.divider()
 
-# ---------------- SIDEBAR ----------------
+# ================= SIDEBAR =================
 
 st.sidebar.title("🌐 LingoAI Menu")
 
@@ -127,7 +127,7 @@ page = st.sidebar.radio(
     ]
 )
 
-# ---------------- HOME ----------------
+# ================= HOME =================
 
 if page == "🏠 Home":
 
@@ -159,7 +159,7 @@ if page == "🏠 Home":
         st.write("Test your English knowledge.")
 
 
-# ---------------- TRANSLATOR ----------------
+# ================= TRANSLATOR =================
 
 elif page == "🌍 Translator":
 
@@ -185,13 +185,20 @@ elif page == "🌍 Translator":
             with st.spinner("Translating..."):
 
                 if language == "Urdu to English":
-                    prompt = f"Translate this Urdu or Roman Urdu text into simple natural English: {text_input}"
+                    prompt = (
+                        "Translate this Urdu or Roman Urdu text "
+                        f"into simple natural English: {text_input}"
+                    )
                 else:
-                    prompt = f"Translate this English text into natural Urdu: {text_input}"
+                    prompt = (
+                        "Translate this English text into natural Urdu: "
+                        f"{text_input}"
+                    )
 
                 result = ask_ai(
                     prompt,
-                    "You are an accurate Urdu-English translator. Return the translation clearly."
+                    "You are an accurate Urdu-English translator. "
+                    "Return the translation clearly."
                 )
 
             st.success("Translation Complete!")
@@ -202,7 +209,7 @@ elif page == "🌍 Translator":
                 speak_text(result)
 
 
-# ---------------- SPEAKING PRACTICE ----------------
+# ================= SPEAKING PRACTICE =================
 
 elif page == "🎤 Speaking Practice":
 
@@ -214,11 +221,16 @@ elif page == "🎤 Speaking Practice":
     )
 
     st.info(
-        "🎙️ Click the microphone recording control below, "
-        "speak your sentence, and stop recording when finished."
+        "Allow microphone permission in your browser. "
+        "Then use the recording control below."
     )
 
     st.subheader("🎙️ Record Your Voice")
+
+    # MIC TEST: This text confirms that this section is running.
+    st.success("MIC TEST: Speaking Practice section is loaded.")
+
+    st.write("👇 Your microphone recording control should appear here.")
 
     # Native Streamlit microphone recorder
     audio = st.audio_input(
@@ -229,6 +241,7 @@ elif page == "🎤 Speaking Practice":
     if audio is not None:
 
         st.success("Recording received!")
+
         st.audio(audio)
 
         if st.button("✨ Check My English"):
@@ -283,7 +296,7 @@ elif page == "🎤 Speaking Practice":
                     st.error(f"Recording or checking error: {e}")
 
 
-# ---------------- DAILY 5 WORDS ----------------
+# ================= DAILY 5 WORDS =================
 
 elif page == "📚 Daily 5 Words":
 
@@ -298,14 +311,17 @@ elif page == "📚 Daily 5 Words":
     ]
 
     for i, (word, meaning, example) in enumerate(words, 1):
+
         with st.container(border=True):
+
             st.subheader(f"{i}. {word}")
             st.write(f"Meaning: {meaning}")
             st.write(f"Example: {example}")
+
             speak_text(example)
 
 
-# ---------------- AI TEACHER ----------------
+# ================= AI TEACHER =================
 
 elif page == "👩‍🏫 AI Teacher":
 
@@ -319,19 +335,25 @@ elif page == "👩‍🏫 AI Teacher":
     if st.button("Ask AI Teacher"):
 
         if question.strip():
+
             with st.spinner("Your teacher is thinking..."):
+
                 answer = ask_ai(
                     question,
-                    "You are a kind English teacher. Explain in very simple English with short examples."
+                    "You are a kind English teacher. "
+                    "Explain in very simple English with short examples."
                 )
 
             st.subheader("👩‍🏫 Teacher's Answer")
             st.write(answer)
+
+            speak_text(answer)
+
         else:
             st.warning("Please write a question.")
 
 
-# ---------------- STORY MODE ----------------
+# ================= STORY MODE =================
 
 elif page == "📖 Story Mode":
 
@@ -354,21 +376,25 @@ elif page == "📖 Story Mode":
             with st.spinner("Creating your story..."):
 
                 story = ask_ai(
-                    f"Write a short English story about {topic}. "
-                    f"English level: {level}. "
-                    "Use easy vocabulary and give Urdu meanings of five difficult words.",
+                    f"""
+                    Write a short English story about {topic}.
+                    English level: {level}.
+                    Use easy vocabulary.
+                    Give Urdu meanings of five difficult words.
+                    """,
                     "You are an English story teacher."
                 )
 
             st.subheader("📖 Your Story")
             st.write(story)
+
             speak_text(story)
 
         else:
             st.warning("Please enter a story topic.")
 
 
-# ---------------- DAILY QUIZ ----------------
+# ================= DAILY QUIZ =================
 
 elif page == "📝 Daily Quiz":
 
@@ -414,6 +440,7 @@ elif page == "📝 Daily Quiz":
         answers = []
 
         for i, q in enumerate(questions):
+
             st.markdown(f"### Question {i + 1}")
             st.write(q["question"])
 
@@ -445,17 +472,20 @@ elif page == "📝 Daily Quiz":
         if score == 5:
             st.balloons()
             st.write("Excellent work! 🎉")
+
         elif score >= 3:
             st.write("Good job! Keep practising.")
+
         else:
             st.write("Keep learning. You can do it!")
 
         if st.button("Try Again"):
+
             st.session_state.quiz_submitted = False
             st.rerun()
 
 
-# ---------------- FOOTER ----------------
+# ================= FOOTER =================
 
 st.divider()
 
