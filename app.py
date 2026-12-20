@@ -1,7 +1,6 @@
 
 import streamlit as st
 from groq import Groq
-import os
 
 # PAGE SETTINGS
 st.set_page_config(
@@ -137,7 +136,7 @@ if translate_clicked:
     if text.strip():
         try:
             client = Groq(
-                api_key=os.environ["GROQ_API_KEY"]
+                api_key=st.secrets["GROQ_API_KEY"]
             )
 
             target = (
@@ -237,7 +236,7 @@ if st.session_state.history:
 else:
     st.info("No translation history available.")
 
-# CLEAR HISTORY - ALWAYS VISIBLE
+# CLEAR HISTORY
 st.button(
     "🗑️ Clear History",
     key="clear_history_button",
